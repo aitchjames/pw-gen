@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Password Generator — 6-6-6 format</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #000000;
+      --card: #111111;
+      --border: #1a1a1a;
+      --text: #ffffff;
+      --muted: #888888;
+      --accent: #0070f3;
+      --accent-hover: #0051cc;
+      --surface: #1a1a1a;
+      --surface-hover: #262626;
+    }
+    
+    @media (prefers-color-scheme: light) {
+      :root:not(.dark-mode) {
+        --bg: #ffffff;
+        --card: #ffffff;
+        --border: #eaeaea;
+        --text: #000000;
+        --muted: #666666;
+        --accent: #0070f3;
+        --accent-hover: #0051cc;
+        --surface: #fafafa;
+        --surface-hover: #f5f5f5;
+      }
+    }
+    
+    .light-mode {
+      --bg: #ffffff;
+      --card: #ffffff;
+      --border: #eaeaea;
+      --text: #000000;
+      --muted: #666666;
+      --accent: #0070f3;
+      --accent-hover: #0051cc;
+      --surface: #fafafa;
+      --surface-hover: #f5f5f5;
+    }
+    
+    .dark-mode {
+      --bg: #000000;
+      --card: #111111;
+      --border: #1a1a1a;
+      --text: #ffffff;
+      --muted: #888888;
+      --accent: #0070f3;
+      --accent-hover: #0051cc;
+      --surface: #1a1a1a;
+      --surface-hover: #262626;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    
+    .wrap {
+      width: min(600px, 92vw);
+      padding: 48px 40px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    
+    .light-mode .wrap {
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    
+    p.hint {
+      margin: 0 0 32px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    
+    code {
+      font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+      font-size: 13px;
+      padding: 2px 6px;
+      background: var(--surface);
+      border-radius: 4px;
+      color: var(--text);
+    }
+    
+    .row {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    
+    .out {
+      width: 100%;
+      padding: 16px 20px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-align: center;
+      transition: all 0.2s ease, opacity 0.15s ease;
+      outline: none;
+    }
+    
+    .out.regenerating {
+      opacity: 0.5;
+    }
+    
+    .out:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.1);
+    }
+    
+    .btns {
+      display: flex;
+      gap: 12px;
+    }
+    
+    button {
+      flex: 1;
+      padding: 12px 20px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+    
+    button:hover {
+      background: var(--surface-hover);
+      border-color: var(--border);
+    }
+    
+    button:active {
+      transform: scale(0.98);
+    }
+    
+    button:focus-visible {
+      box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.2);
+    }
+    
+    .accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    
+    .accent:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    
+    .accent:focus-visible {
+      box-shadow: 0 0 0 3px rgba(0, 112, 243, 0.3);
+    }
+    
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    
+    .status {
+      min-height: 1.2em;
+      font-weight: 500;
+      color: var(--accent);
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    
+    .status.show {
+      opacity: 1;
+    }
+    
+    .theme-toggle {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      font-size: 18px;
+    }
+    
+    .theme-toggle:hover {
+      background: var(--surface-hover);
+      border-color: var(--border);
+    }
+    
+    .theme-toggle:active {
+      transform: scale(0.95);
+    }
+    
+    .wrap {
+      position: relative;
+    }
+    
+    @media (max-width: 640px) {
+      .wrap {
+        padding: 32px 24px;
+      }
+      
+      .theme-toggle {
+        top: 20px;
+        right: 20px;
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+      }
+      
+      h1 {
+        font-size: 20px;
+        padding-right: 48px;
+      }
+      
+      .out {
+        font-size: 16px;
+        padding: 14px 16px;
+      }
+      
+      .btns {
+        flex-direction: column;
+      }
+      
+      button {
+        width: 100%;
+      }
+      
+      .meta {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle theme">
+      <span id="themeIcon">🌙</span>
+    </button>
+    <h1>Password Generator</h1>
+    <p class="hint">Generate a secure 6-6-6 format password: <code>xxxxxx-xxxxxx-xxxxxx</code>. Uses a safe character set with secure randomness.</p>
+
+    <div class="row" role="group" aria-label="Password controls">
+      <div class="input-wrapper">
+        <input class="out" id="password" type="text" inputmode="none" autocomplete="off" readonly aria-label="Generated password" />
+      </div>
+      <div class="btns">
+        <button class="accent" id="regen" type="button">Regenerate</button>
+        <button id="copy" type="button">Copy</button>
+      </div>
+    </div>
+
+    <div class="meta">
+      <span>Charset excludes ambiguous characters (0, l, I, O)</span>
+      <span class="status" id="status" aria-live="polite"></span>
+    </div>
+  </main>
+
+  <script>
+    // Theme management
+    function initTheme() {
+      const savedTheme = localStorage.getItem('theme');
+      const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+      
+      if (savedTheme === 'light' || (!savedTheme && prefersLight)) {
+        document.documentElement.classList.add('light-mode');
+        document.documentElement.classList.remove('dark-mode');
+        document.getElementById('themeIcon').textContent = '☀️';
+      } else {
+        document.documentElement.classList.add('dark-mode');
+        document.documentElement.classList.remove('light-mode');
+        document.getElementById('themeIcon').textContent = '🌙';
+      }
+    }
+    
+    function toggleTheme() {
+      const isLight = document.documentElement.classList.contains('light-mode');
+      
+      if (isLight) {
+        document.documentElement.classList.remove('light-mode');
+        document.documentElement.classList.add('dark-mode');
+        document.getElementById('themeIcon').textContent = '🌙';
+        localStorage.setItem('theme', 'dark');
+      } else {
+        document.documentElement.classList.remove('dark-mode');
+        document.documentElement.classList.add('light-mode');
+        document.getElementById('themeIcon').textContent = '☀️';
+        localStorage.setItem('theme', 'light');
+      }
+    }
+    
+    // Initialize theme on load
+    initTheme();
+    
+    // Listen for system theme changes
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
+      if (!localStorage.getItem('theme')) {
+        initTheme();
+      }
+    });
+    
+    // Unambiguous characters: a–z (excluding i, l, o) and digits 2–9 (excluding 0, 1)
+    const LETTERS = "abcdefghjkmnpqrstuvwxyz";
+    const NUMBERS = "23456789";
+    const MAX_NUMBERS = 3;
+
+    function secureIndex(max) {
+      // Returns a uniform random integer in [0, max) without modulo bias
+      if (max <= 0 || max > 2 ** 32) throw new RangeError("Invalid max");
+      const arr = new Uint32Array(1);
+      const limit = Math.floor(0x100000000 / max) * max; // 2^32
+      let r;
+      do {
+        crypto.getRandomValues(arr);
+        r = arr[0];
+      } while (r >= limit);
+      return r % max;
+    }
+
+    function generateGroupedPassword(groupLen = 6, groups = 3, sep = "-") {
+      const totalChars = groupLen * groups;
+      let numbersUsed = 0;
+      let consecutiveNumbers = 0; // Track consecutive numbers (max 3)
+      let password = "";
+      
+      for (let i = 0; i < totalChars; i++) {
+        const remainingChars = totalChars - i - 1; // Characters left after this one
+        const remainingNumberSlots = MAX_NUMBERS - numbersUsed;
+        
+        // Check if we must use a number (to avoid running out of slots)
+        const mustUseNumber = remainingNumberSlots > 0 && remainingNumberSlots > remainingChars;
+        
+        // If we have 3 consecutive numbers and must use a number, we need to break the sequence first
+        // by using a letter, then we can use numbers again
+        if (consecutiveNumbers >= 3 && mustUseNumber) {
+          // Break the sequence with a letter
+          password += LETTERS[secureIndex(LETTERS.length)];
+          consecutiveNumbers = 0;
+          continue;
+        }
+        
+        // Cannot use a number if we already have 3 consecutive numbers
+        const canUseNumber = consecutiveNumbers < 3 && remainingNumberSlots > 0;
+        
+        // Force using a number if we must, otherwise randomly decide (50% chance)
+        let useNumber = false;
+        if (canUseNumber) {
+          if (mustUseNumber) {
+            // Must use a number now to avoid running out of slots
+            useNumber = true;
+          } else {
+            // Randomly decide whether to use a number
+            useNumber = secureIndex(2) === 0;
+          }
+        }
+        
+        if (useNumber) {
+          password += NUMBERS[secureIndex(NUMBERS.length)];
+          numbersUsed++;
+          consecutiveNumbers++;
+        } else {
+          password += LETTERS[secureIndex(LETTERS.length)];
+          consecutiveNumbers = 0; // Reset consecutive counter
+        }
+      }
+      
+      // Insert separators
+      const parts = [];
+      for (let g = 0; g < groups; g++) {
+        parts.push(password.slice(g * groupLen, (g + 1) * groupLen));
+      }
+      return parts.join(sep);
+    }
+
+    function setPassword() {
+      const out = document.getElementById("password");
+      out.classList.add("regenerating");
+      setTimeout(() => {
+        out.value = generateGroupedPassword(6, 3, "-");
+        out.classList.remove("regenerating");
+      }, 150);
+    }
+
+    function copyPassword() {
+      const out = document.getElementById("password");
+      const status = document.getElementById("status");
+      out.select();
+      out.setSelectionRange(0, out.value.length);
+      navigator.clipboard.writeText(out.value).then(() => {
+        status.textContent = "Copied";
+        status.classList.add("show");
+        setTimeout(() => {
+          status.classList.remove("show");
+          setTimeout(() => (status.textContent = ""), 200);
+        }, 2000);
+      }).catch(() => {
+        status.textContent = "Copy failed";
+        status.classList.add("show");
+        setTimeout(() => {
+          status.classList.remove("show");
+          setTimeout(() => (status.textContent = ""), 200);
+        }, 3000);
+      });
+    }
+
+    // Wire up UI
+    document.getElementById("regen").addEventListener("click", setPassword);
+    document.getElementById("copy").addEventListener("click", copyPassword);
+    document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+
+    // Generate on load
+    setPassword();
+  </script>
+</body>
+</html>
